@@ -1,4 +1,4 @@
-name: build-gs101-droidspaces
+name: build-nusantara-droidspaces
 
 # Trigger:
 #  - Manual: buka tab Actions -> Run workflow
@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   build:
-    name: 86hm-gs101 (KernelSU + DroidSpaces)
+    name: nusantara-gs101 (KernelSU + DroidSpaces)
     runs-on: ubuntu-24.04
     timeout-minutes: 300
 
@@ -65,13 +65,19 @@ jobs:
             patch -p1 --batch --forward -F 3 < "$p"
           done
 
-      - name: Build kernel (KSU=1, CLANG_SOURCE=aosp)
+      - name: Pre-clone AnyKernel3 & branding Nusantara
+        run: |
+          git clone --depth 1 https://github.com/Reinazhard/AnyKernel3 kernel/AnyKernel3
+          sed -i 's|^kernel.string=.*|kernel.string=Nusantara Kernel by jrjmt|' kernel/AnyKernel3/anykernel.sh
+          grep -n kernel.string kernel/AnyKernel3/anykernel.sh
+
+      - name: Build kernel (ZIPNAME=Nusantara, KSU=1, CLANG_SOURCE=aosp)
         env:
           IS_RELEASE_VAL: ${{ github.event.inputs.is_release || '1' }}
         run: |
           cd "$GITHUB_WORKSPACE/kernel"
           set -o pipefail
-          CLANG_SOURCE=aosp IS_RELEASE="$IS_RELEASE_VAL" KSU=1 \
+          CLANG_SOURCE=aosp IS_RELEASE="$IS_RELEASE_VAL" KSU=1 ZIPNAME=Nusantara \
             bash ../scripts/raviole/build.sh 2>&1 | tee ../build.log
 
       - name: Cek kualitas .config DroidSpaces
@@ -96,7 +102,7 @@ jobs:
       - name: Upload zip AnyKernel3
         uses: actions/upload-artifact@v4
         with:
-          name: 86hm-gs101-ksu-release-droidspaces
+          name: nusantara-gs101-ksu-release-droidspaces
           path: kernel/AnyKernel3/*.zip
           retention-days: 14
           if-no-files-found: error
