@@ -1,0 +1,64 @@
+{
+  "run": 5,
+  "repo_sha": "2a9ce876c37017e7551c569f83f528a32c908aaa",
+  "event": "push",
+  "components": {
+    "kernel": {
+      "sha": "6e0e1b848bff39cecaa0ed12ce0c4da5f7bbdf62",
+      "date": "2026-11-12",
+      "subject": "Release: 7"
+    },
+    "ksu": {
+      "sha": "3f68e8785fb3400471292c817a29682b4ae99961",
+      "date": "2026-10-21",
+      "subject": "Fix wrapper mmap, allowlist RCU, and sucompat leaks"
+    },
+    "scripts": {
+      "sha": "e65f640122f94aa88b80b3cf012a1b1838b024e6",
+      "date": "2026-10-04",
+      "subject": "raviole/add_subtree: cover the full gs101 module set"
+    },
+    "ak3": {
+      "sha": "f6162979d5c4a5a24085acf9ec15baf4b196a607",
+      "date": "2026-09-22",
+      "subject": "raviole: Allow 2026 March systems to run the kernel"
+    }
+  },
+  "susfs": "v2.3.0",
+  "ksu_version": "32680",
+  "clang": "24.0.1",
+  "localversion": "-Nusantara",
+  "patches": [
+    {
+      "file": "9001-GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch",
+      "sha256": "d75a93ead071f69f7b08ec68b28b039b2786f6a3b009865b0349fa8ff4a7d379"
+    },
+    {
+      "file": "9002-DroidSpaces-raviole_defconfig.patch",
+      "sha256": "f34781dfdcb7bf067dcbee462ce06f4260ef991b9b2f3076d94d220375437384"
+    },
+    {
+      "file": "9003-exempt-droidspacesd-susfs.patch",
+      "sha256": "c17bd69abdc17fd1b09aeaeb30a716f62e805866e67b04b2755367517a20b18d"
+    },
+    {
+      "file": "9004-nusantara-rebrand.patch",
+      "sha256": "4b473f6415a378f210b8e14094adb457a05a446fce6b7664aad3a956308eeff2"
+    },
+    {
+      "file": "9005-nusantara-ksu-brand.patch",
+      "sha256": "e75590d0dc87470e82388bc81b37c9bd1f6b1a6688c67d0c4c5b3dac8d62ee14"
+    }
+  ],
+  "droidspaces": {
+    "UPSTREAM_REPO": "ravindu644/droidspaces-oss",
+    "UPSTREAM_SHA": "d0b3a2e1fac8d238f78119879811119be35d32f4",
+    "UPSTREAM_DATE": "2026-10-26",
+    "DOC_SHA256": "6d2d9aca68193b4218930e719d7ff81a6d3a998bbec2fb98c01587b201b4180e",
+    "KABI_PATCH": "Documentation/resources/kernel-patches/GKI/below-kernel-6.12/001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch",
+    "KABI_PATCH_SHA256": "47fc945b2d73d9737d56c0f1c3a74cda0a95c30f9dc1b1abe546fa48940c4460",
+    "REQUIREMENTS_COUNT": "20",
+    "REQUIREMENTS_FILE": "configs/droidspaces.requirements",
+    "SYNCED_AT": "2026-10-26T17:21:37Z"
+  }
+}
