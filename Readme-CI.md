@@ -23,4 +23,5 @@ Identitas hasil build:
 │   ├── 9003-exempt-droidspacesd-susfs.patch               (opsional: pengecualian susfs)
 │   ├── 9004-nusantara-rebrand.patch                       (rebrand: LOCALVERSION "-Nusantara")
 │   └── 9005-nusantara-ksu-brand.patch                     (branding dalam: banner dmesg boot Nusantara)
-└── README-CI.md
+├── README-CI.md                         # file ini
+└── DOKUMENTASI.md                       # dokumentasi lengkap & panduan verifikasi
