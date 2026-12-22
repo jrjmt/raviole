@@ -1,0 +1,46 @@
+# 9002 — Dukungan DroidSpaces untuk Pixel 6 series (gs101/raviole)
+# Target: Reinazhard/guacamole_sickness branch staging (6.1.177-rel6-86hm)
+diff --git a/arch/arm64/configs/raviole_defconfig b/arch/arm64/configs/raviole_defconfig
+--- a/arch/arm64/configs/raviole_defconfig
++++ b/arch/arm64/configs/raviole_defconfig
+@@ -32,7 +32,11 @@ CONFIG_CGROUP_CPUACCT=y
+ CONFIG_CGROUP_BPF=y
+ CONFIG_NAMESPACES=y
+-# CONFIG_UTS_NS is not set
+-# CONFIG_PID_NS is not set
++CONFIG_UTS_NS=y
++CONFIG_PID_NS=y
++CONFIG_IPC_NS=y
++CONFIG_SYSVIPC=y
++CONFIG_POSIX_MQUEUE=y
++CONFIG_USER_NS=y
+ CONFIG_SCHED_CASS=y
+ CONFIG_RT_SOFTIRQ_AWARE_SCHED=y
+ # CONFIG_RD_GZIP is not set
+@@ -843,11 +847,26 @@ CONFIG_MODEM_IF_QOS=m
+ CONFIG_CPIF_AP_SUSPEND_DURING_VOICE_CALL=y
+ CONFIG_LINK_DEVICE_PCIE_IOCC=y
+ CONFIG_LINK_DEVICE_PCIE_GPIO_WA=y
+ CONFIG_CP_WRESET_WA=y
+ CONFIG_CH_EXTENSION=m
+ CONFIG_CP_THERMAL=m
+ CONFIG_TOUCHSCREEN_TBN=m
+ CONFIG_TOUCHSCREEN_OFFLOAD=m
+ CONFIG_GOOG_TOUCH_INTERFACE=m
+ CONFIG_TOUCHSCREEN_FTS=m
+ CONFIG_TOUCHSCREEN_SEC_TS=m
++
++# --- Dukungan DroidSpaces (patch 9002) ---
++# Akses hardware + fitur NAT yang hilang di kernel sickness:
++CONFIG_DEVTMPFS=y
++CONFIG_NETFILTER_ADVANCED=y
++CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y
++CONFIG_IP6_NF_NAT=y
++CONFIG_IP6_NF_TARGET_MASQUERADE=y
++CONFIG_NETFILTER_XT_TARGET_REJECT=y
++CONFIG_NETFILTER_XT_TARGET_LOG=y
++CONFIG_NETFILTER_XT_MATCH_RECENT=y
++CONFIG_TMPFS_XATTR=y
++CONFIG_TMPFS_POSIX_ACL=y
++# Sengaja dibiarkan mati (menjaga ABI modul vendor):
++# CONFIG_CFS_BANDWIDTH / CONFIG_CGROUP_PIDS
