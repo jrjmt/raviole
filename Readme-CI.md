@@ -16,7 +16,8 @@ raviole/
 │   │   └── sync-droidspaces.yml     ← sinkron syarat DroidSpaces (harian 02:00 UTC)
 │   └── scripts/
 │       ├── release_notes.py         ← generator changelog + deteksi rilis duplikat
-│       └── droidspaces_sync.py      ← ekstraktor requirement GKI + hash patch kABI
+│       ├── droidspaces_sync.py      ← ekstraktor requirement GKI + hash patch kABI
+│       └── smoke_test.py            ← uji isi zip sebelum artifact diunggah
 ├── configs/
 │   ├── droidspaces.requirements     ← 20 simbol GKI (auto-generated, jangan edit)
 │   └── droidspaces.source           ← pin SHA upstream + hash dokumen & patch kABI
@@ -40,7 +41,7 @@ Catatan: `9001b` (cadangan slot 1–3) sengaja TIDAK disertakan — itu hanya un
 1. **Buat repo baru** di GitHub, mis. `raviole` (repo public lebih lega kuota Actions gratis; repo private tetap dapat 2.000 menit/bulan).
 2. **Upload semua file** ke repo tersebut, jaga struktur foldernya:
    - Via web: *Add file → Upload files* → seret folder `configs/`, `patches/`, `DOKUMENTASI.md`, dan `README-CI.md`.
-     > GitHub web tidak mengizinkan seret folder `.github` (diawali titik) — solusinya upload lewat *Add file → Create new file*, ketik path `.github/workflows/build-kernel.yml`, lalu paste isinya. Lakukan hal yang sama untuk `sync-droidspaces.yml` dan kedua skrip di `.github/scripts/`.
+     > GitHub web tidak mengizinkan seret folder `.github` (diawali titik) — solusinya upload lewat *Add file → Create new file*, ketik path `.github/workflows/build-kernel.yml`, lalu paste isinya. Lakukan hal yang sama untuk `sync-droidspaces.yml` dan ketiga skrip di `.github/scripts/`.
    - Atau via git biasa: `git init; git add .; git commit; git push`.
    - **Wajib**: folder `configs/` harus ikut ter-upload. Tanpanya job build akan berhenti di gate requirement (`configs/droidspaces.requirements tidak ada`).
 3. Buka tab **Actions** → pilih *build-nusantara-droidspaces* → aktifkan jika diminta → klik **Run workflow** → Run.
@@ -60,6 +61,7 @@ Catatan: `9001b` (cadangan slot 1–3) sengaja TIDAK disertakan — itu hanya un
 | Banner dmesg | Patch `9005`: saat boot, `dmesg` menampilkan `Nusantara Kernel by jrjmt \|\| welcome to KernelSU version …` — string log saja, tidak menyentuh `KSU_VERSION`/`KSU_PACKAGE_NAME` (aman untuk deteksi manager) |
 | Build kernel | `CLANG_SOURCE=aosp`, `ZIPNAME=Nusantara`, `KSU=1`, `IS_RELEASE=1` → zip final di `kernel/AnyKernel3/*.zip` |
 | Quality gate | Semua simbol di `configs/droidspaces.requirements` wajib `=y` di `out/.config`, dan `CFS_BANDWIDTH`/`CGROUP_PIDS` wajib tetap mati |
+| Smoke test | Sebelum upload: CRC seluruh entri, `kernel.string` + device AK3, banner `-Nusantara` di dalam Image (LZ4 legacy didekode stdlib), magic `dtb`/`dtbo.img`, sha256 vs `checksums.txt` — gagal = build merah, zip tidak terbit |
 | Artifact | Zip + `checksums.txt` + `meta.json` (14 hari) + log gagal (3 hari) |
 | Rilis | Job terpisah (`contents: write`): changelog lengkap, cek duplikat sha256, tag `nusantara-gs101-r<N>`, update `CHANGELOG.md` + `.upstream-state.json` |
 

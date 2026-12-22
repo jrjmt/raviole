@@ -1,4 +1,4 @@
-#  DOKUMENTASI LENGKAP — Nusantara Kernel (gs101 / Pixel 6)
+# DOKUMENTASI LENGKAP — Nusantara Kernel (gs101 / Pixel 6)
 
 > **NUSANTARA KERNEL • by jrjmt**
 > Kernel android14-6.1 untuk Pixel 6 / 6 Pro (raviole; 6a/bluejay juga aman karena ada proteksi pengecekan perangkat di AnyKernel3). Sudah dilengkapi root **KernelSU fork** + **SUSFS**, dan dibangun otomatis lewat GitHub Actions.
@@ -59,7 +59,7 @@ Nusantara memisahkan dua lapisan: **kompatibilitas DroidSpaces** (`9001`–`9003
 jrjmt/raviole  (ukuran kecil ±100 KB)
  ├── .github/workflows/build-kernel.yml     ← workflow build, cek config, rilis, & changelog
  ├── .github/workflows/sync-droidspaces.yml ← workflow sinkron syarat DroidSpaces
- ├── .github/scripts/                       ← skrip Python pembuat changelog & sinkronisasi
+ ├── .github/scripts/                       ← changelog, sync DroidSpaces, smoke test artifact
  ├── configs/droidspaces.requirements       ← 20 config GKI (otomatis, jangan diedit)
  ├── configs/droidspaces.source             ← catatan commit upstream DroidSpaces
  ├── patches/9001…9005                      ← patch tambahan kita
@@ -180,8 +180,11 @@ grep -n 'ANDROID_KABI_USE(6' kernel/include/linux/sched.h
 6. **Branding & cek keamanan AK3** — Set `kernel.string` lalu cek `device.name` (`oriole`/`raven`/`bluejay`), `do.devicecheck=1`, `do.modules=0`, dan `flash_generic dtbo`.
 7. **Build kernel** — Compile dengan `CLANG_SOURCE=aosp IS_RELEASE=1 KSU=1 ZIPNAME=Nusantara`.
 8. **Quality gate** — Cek ulang `out/.config` untuk memastikan semua syarat config DroidSpaces aktif (`=y`).
-9. **Kemas file** — Simpan zip, `checksums.txt`, dan `meta.json` sebagai artifact (disimpan 14 hari).
-10. **Rilis otomatis** — Job terpisah (`contents: write`) membuat rilis di tab **Releases** (tag `nusantara-gs101-r<N>`), mengecek duplikat file lewat SHA256, lalu memperbarui `CHANGELOG.md` dan `.upstream-state.json`.
+9. **Kemas file** — Simpan zip, `checksums.txt`, dan `meta.json` sebagai paket output.
+10. **Smoke test artifact** — `.github/scripts/smoke_test.py` (stdlib, ±9 detik): CRC seluruh entri zip, `kernel.string` + device-check AK3, banner `Linux version …-Nusantara` **di dalam** Image (LZ4 legacy didekode tanpa tool eksternal), magic `dtb`/`dtbo.img`, dan sha256 zip vs `checksums.txt`. Gagal di sini = build merah → zip rusak tidak pernah terbit.
+11. **Upload artifact** — Retensi 14 hari; `build-log-failed` 3 hari hanya bila merah.
+12. **Job rilis (terpisah, satu-satunya pemegang `contents: write`)** — Susun changelog lengkap, cek duplikat sha256 terhadap rilis terakhir, buat tag `nusantara-gs101-r<N>` + zip + `checksums.txt`.
+13. **Update `CHANGELOG.md` + `.upstream-state.json`** — Commit oleh `github-actions[bot]` (`[skip ci]`), sehingga riwayat changelog menumpuk di repo, bukan hanya di halaman Releases.
 
 **Jadwal & pemicu:** push `patches/**` atau `configs/**` • manual *Run workflow* • cron mingguan `0 8 * * 0` (Minggu 08:00 UTC / ±15:00 WIB) • dispatch dari workflow `sync-droidspaces`.
 
@@ -199,6 +202,8 @@ Setiap rilis menampilkan perubahan commit upstream (lewat GitHub Compare API), d
 ---
 
 ## 5. Cek File Sebelum Flash (Penting!)
+
+CI sudah menjalankan pemeriksaan isi zip secara otomatis (lihat §4 langkah 10: smoke test). Blok di bawah ini untuk verifikasi manual di sisi kamu — tetap wajib sebelum flash.
 
 ```bash
 # 1. Cocokkan checksum dengan yang ada di halaman Releases
