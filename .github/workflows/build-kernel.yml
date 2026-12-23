@@ -128,8 +128,8 @@ jobs:
           cd kernel
           for p in ../patches/*.patch; do
             case "$(basename "$p")" in
-              9003-exempt-droidspacesd-susfs.patch)
-                echo ">>> skipping $p (opsional khusus SUSFS)"
+              9003-exempt-droidspacesd-susfs.patch|9005-nusantara-ksu-brand.patch)
+                echo ">>> skipping $p (khusus KernelSU fork Reinazhard / SUSFS)"
                 continue
                 ;;
             esac
