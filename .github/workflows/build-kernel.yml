@@ -184,6 +184,17 @@ jobs:
             echo "- di-gate: $(grep -cE '^CONFIG_' "$RESOLVED") simbol"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Pastikan ANDROID_KABI_RESERVE aktif
+        run: |
+          set -euo pipefail
+          DEFCONFIG=kernel/arch/arm64/configs/raviole_defconfig
+          if grep -qE '^# CONFIG_ANDROID_KABI_RESERVE is not set$' "$DEFCONFIG"; then
+            sed -i 's/^# CONFIG_ANDROID_KABI_RESERVE is not set$/CONFIG_ANDROID_KABI_RESERVE=y/' "$DEFCONFIG"
+          elif ! grep -qE '^CONFIG_ANDROID_KABI_RESERVE=y$' "$DEFCONFIG"; then
+            printf '\nCONFIG_ANDROID_KABI_RESERVE=y\n' >> "$DEFCONFIG"
+          fi
+          grep 'CONFIG_ANDROID_KABI_RESERVE' "$DEFCONFIG"
+
       - name: Branding + guard AnyKernel3
         run: |
           set -euo pipefail
