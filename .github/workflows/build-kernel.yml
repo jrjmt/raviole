@@ -127,6 +127,12 @@ jobs:
           set -euo pipefail
           cd kernel
           for p in ../patches/*.patch; do
+            case "$(basename "$p")" in
+              9003-exempt-droidspacesd-susfs.patch)
+                echo ">>> skipping $p (opsional khusus SUSFS)"
+                continue
+                ;;
+            esac
             echo ">>> applying $p"
             patch -p1 --batch --forward -F 3 < "$p"
           done
