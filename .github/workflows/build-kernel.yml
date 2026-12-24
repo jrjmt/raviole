@@ -103,8 +103,20 @@ jobs:
           }
           clone_pin "https://github.com/$KERNEL_REPO"  "${KREF:-december}" kernel
           clone_pin "https://github.com/$SCRIPTS_REPO" "${SREF:-main}"     scripts
-          clone_pin "https://github.com/$KSU_REPO"     "${KREF_KSU:-fork}" kernel/KernelSU
           clone_pin "https://github.com/$AK3_REPO"     "${AREF:-raviole}"  kernel/AnyKernel3
+
+          # Clone penuh KernelSU (tanpa --depth 1) agar git rev-list / describe akurat
+          echo ">>> https://github.com/$KSU_REPO @ ${KREF_KSU:-fork} → kernel/KernelSU"
+          if [ -n "${KREF_KSU:-}" ]; then
+            if ! git clone --branch "$KREF_KSU" "https://github.com/$KSU_REPO" kernel/KernelSU 2>/dev/null; then
+              rm -rf kernel/KernelSU
+              git clone "https://github.com/$KSU_REPO" kernel/KernelSU
+              git -C kernel/KernelSU checkout -q "$KREF_KSU"
+            fi
+          else
+            git clone --branch fork "https://github.com/$KSU_REPO" kernel/KernelSU
+          fi
+          git -C kernel/KernelSU log -1 --format='    HEAD %H %cs %s'
 
       - name: Tautkan KernelSU ke drivers/
         run: |
@@ -284,36 +296,51 @@ jobs:
                       break
           meta["susfs"] = susfs_ver or "v2.4.0"
 
-          # 2. Deteksi versi KernelSU (multi-sumber: Kbuild/Makefile/git count)
+          # 2. Deteksi versi KernelSU (prioritas: build.log -> git count -> Kbuild)
           ksu_ver = None
-          for candidate in ("kernel/KernelSU/kernel/Kbuild", "kernel/KernelSU/kernel/Makefile"):
-              p = pathlib.Path(candidate)
-              if p.is_file():
-                  txt = p.read_text(errors="ignore")
-                  m = re.search(r'^(?:KSU_VERSION|KERNEL_SU_VERSION)\s*[:+?]?=\s*(\d+)', txt, re.M)
-                  if m:
-                      ksu_ver = m.group(1)
-                      break
-                  m_tag = re.search(r'KSU_VERSION_TAG\s*[:+?]?=\s*"?([^\s"]+)"?', txt, re.M)
-                  if m_tag:
-                      ksu_ver = m_tag.group(1)
-                      break
+          log_path = pathlib.Path("build.log")
+          if log_path.is_file():
+              log_txt = log_path.read_text(errors="ignore")
+              m_log = re.search(r'KSU(?:_KERNEL)?_VERSION[:=\s]+(\d{5,})', log_txt)
+              if m_log:
+                  ksu_ver = m_log.group(1)
+
           if not ksu_ver:
               try:
                   cnt = subprocess.check_output(
                       ["git", "-C", "kernel/KernelSU", "rev-list", "--count", "HEAD"], text=True
                   ).strip()
-                  if cnt.isdigit() and int(cnt) > 1:
-                      ksu_ver = str(int(cnt) + 10200)
-                  else:
-                      ksu_ver = git_log("kernel/KernelSU")["sha"][:8]
+                  try:
+                      tag = subprocess.check_output(
+                          ["git", "-C", "kernel/KernelSU", "describe", "--tags", "--abbrev=0"],
+                          text=True, stderr=subprocess.DEVNULL
+                      ).strip()
+                  except subprocess.CalledProcessError:
+                      tag = ""
+                  if cnt.isdigit() and int(cnt) > 100:
+                      calc_ver = int(cnt) + 30000
+                      ksu_ver = f"{tag} ({calc_ver})" if tag else str(calc_ver)
               except Exception:
-                  ksu_ver = git_log("kernel/KernelSU")["sha"][:8]
-          meta["ksu_version"] = ksu_ver
+                  pass
+
+          if not ksu_ver:
+              for candidate in ("kernel/KernelSU/kernel/Kbuild", "kernel/KernelSU/kernel/Makefile"):
+                  p = pathlib.Path(candidate)
+                  if p.is_file():
+                      txt = p.read_text(errors="ignore")
+                      m_tag = re.search(r'KSU_VERSION_TAG\s*[:+?]?=\s*"?([^\s"]+)"?', txt, re.M)
+                      m_num = re.search(r'^(?:KSU_VERSION|KERNEL_SU_VERSION)\s*[:+?]?=\s*(\d+)', txt, re.M)
+                      if m_tag:
+                          ksu_ver = m_tag.group(1)
+                          break
+                      if m_num:
+                          ksu_ver = m_num.group(1)
+                          break
+
+          meta["ksu_version"] = ksu_ver or git_log("kernel/KernelSU")["sha"][:8]
 
           # 3. Deteksi versi Clang (dari build.log atau banner)
           clang_ver = None
-          log_path = pathlib.Path("build.log")
           if log_path.is_file():
               log = log_path.read_text(errors="ignore")
               m = re.findall(r'clang version (\d+\.\d+\.\d+)', log)
