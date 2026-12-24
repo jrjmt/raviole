@@ -1,17 +1,17 @@
 {
-  "run": 5,
-  "repo_sha": "2a9ce876c37017e7551c569f83f528a32c908aaa",
-  "event": "push",
+  "run": 22,
+  "repo_sha": "3320e8d238700e33356597872e825a6f961b145e",
+  "event": "workflow_dispatch",
   "components": {
     "kernel": {
-      "sha": "6e0e1b848bff39cecaa0ed12ce0c4da5f7bbdf62",
-      "date": "2026-11-12",
-      "subject": "Release: 7"
+      "sha": "b1361f098694a03bafb53f8c0050aa8a772417a6",
+      "date": "2026-12-24",
+      "subject": "fix(susfs): define KSU_NO_PREINIT in fs/exec.c"
     },
     "ksu": {
-      "sha": "3f68e8785fb3400471292c817a29682b4ae99961",
-      "date": "2026-10-21",
-      "subject": "Fix wrapper mmap, allowlist RCU, and sucompat leaks"
+      "sha": "825758cc95eb57c5f312af4e67fc1064609d9257",
+      "date": "2026-12-24",
+      "subject": "feat: integrate SUSFS 2.4.0"
     },
     "scripts": {
       "sha": "e65f640122f94aa88b80b3cf012a1b1838b024e6",
@@ -24,8 +24,8 @@
       "subject": "raviole: Allow 2026 March systems to run the kernel"
     }
   },
-  "susfs": "v2.3.0",
-  "ksu_version": "32680",
+  "susfs": "v2.4.0",
+  "ksu_version": "12978",
   "clang": "24.0.1",
   "localversion": "-Nusantara",
   "patches": [
@@ -52,13 +52,13 @@
   ],
   "droidspaces": {
     "UPSTREAM_REPO": "ravindu644/droidspaces-oss",
-    "UPSTREAM_SHA": "d0b3a2e1fac8d238f78119879811119be35d32f4",
-    "UPSTREAM_DATE": "2026-10-26",
-    "DOC_SHA256": "6d2d9aca68193b4218930e719d7ff81a6d3a998bbec2fb98c01587b201b4180e",
+    "UPSTREAM_SHA": "0595f961392fe755ef0da6dacc592064d41cc3a7",
+    "UPSTREAM_DATE": "2026-12-16",
+    "DOC_SHA256": "6696c677132e9a320742c71ee7ec1bb5bc6ccaf11463d07497a2706c8c25cdb7",
     "KABI_PATCH": "Documentation/resources/kernel-patches/GKI/below-kernel-6.12/001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch",
     "KABI_PATCH_SHA256": "47fc945b2d73d9737d56c0f1c3a74cda0a95c30f9dc1b1abe546fa48940c4460",
     "REQUIREMENTS_COUNT": "20",
     "REQUIREMENTS_FILE": "configs/droidspaces.requirements",
-    "SYNCED_AT": "2026-10-26T17:21:37Z"
+    "SYNCED_AT": "2026-12-23T08:23:57Z"
   }
 }
