@@ -1,11 +1,5 @@
 name: sync-droidspaces
 
-# Menjaga kernel tetap sesuai requirement DroidSpaces terbaru.
-#  - Harian 02:00 UTC: clone ravindu644/droidspaces-oss @ HEAD
-#  - Ekstrak daftar CONFIG_* (GKI) dari Documentation/Kernel-Configuration.md
-#  - Jika daftar berubah → commit configs/ + dispatch build baru (rilis otomatis)
-#  - Jika patch kABI upstream berubah → buka Issue untuk review manual
-#    (patches/9001 kita sengaja diadaptasi ke slot padding 6–8 tree guacamole)
 on:
   schedule:
     - cron: "0 2 * * *"
@@ -49,7 +43,7 @@ jobs:
           git commit -m "sync(droidspaces): requirement GKI dari upstream ${{ steps.sync.outputs.upstream_sha }}"
           git push
           echo "requirement berubah → dispatch build"
-          gh workflow run build-kernel.yml --ref main
+          gh workflow run build-nusantara-droidspaces.yml --ref main
           {
             echo "### Sinkronisasi DroidSpaces"
             echo "- upstream: \`${{ steps.sync.outputs.upstream_sha }}\`"
@@ -76,15 +70,12 @@ jobs:
           - file: \`Documentation/resources/kernel-patches/GKI/below-kernel-6.12/001.GKI-below-6.12-fix_sysvipc_kabi_6_7_8.patch\`
           - hash baru tercatat di \`configs/droidspaces.source\`
 
-          **Kenapa tidak otomatis?** \`patches/9001\` di repo ini bukan salinan mentah:
-          slot \`ANDROID_KABI_USE(1..3)\` di tree \`guacamole_sickness\` sudah terpakai, jadi
-          patch diadaptasi memakai slot 6–8. Menimpanya otomatis bisa menggeser offset
-          struct vendor dan membuat perangkat bootloop.
+          **Kenapa tidak otomatis?** \`patches/9001\` di repo ini memakai slot padding 6–8 agar offset struct vendor tetap aman di \`jrjmt/linux\` (\`december\`). Menimpanya otomatis bisa menggeser offset struct vendor dan menyebabkan bootloop.
 
           **Yang perlu dilakukan:**
           1. Bandingkan patch upstream baru dengan \`patches/9001\`.
-          2. Sesuaikan nomor slot padding bila tree staging berubah.
-          3. Uji: \`git apply --check patches/9001*.patch\` pada clone staging.
+          2. Sesuaikan nomor slot padding bila tree berubah.
+          3. Uji: \`git apply --check patches/9001*.patch\` pada clone \`jrjmt/linux\`.
           4. Push perubahan → CI build + rilis otomatis.
 
           Tutup issue ini setelah patch lokal diperbarui.

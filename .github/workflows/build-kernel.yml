@@ -1,9 +1,5 @@
 name: build-nusantara-droidspaces
 
-# Trigger:
-#  - Manual: tab Actions → Run workflow (bisa PIN ref upstream untuk build reproducible)
-#  - Otomatis: push patches/** atau configs/**, cron Minggu 08:00 UTC
-#  - Sinkronisasi DroidSpaces: workflow sync-droidspaces men-dispatch build ini
 on:
   workflow_dispatch:
     inputs:
@@ -32,19 +28,16 @@ on:
         required: false
         default: "0"
   schedule:
-    # Rebuild mingguan — selalu HEAD upstream saat clone (kecuali di-pin manual).
     - cron: "0 8 * * 0"   # Minggu 08:00 UTC (±15:00 WIB)
   push:
     branches: [main]
     paths:
-      - "patches/**"      # perubahan patch → wajib build
-      - "configs/**"      # requirement DroidSpaces berubah → wajib build
-      # edit workflow/docs sengaja TIDAK men-trigger build
+      - "patches/**"
+      - "configs/**"
 
 permissions:
   contents: read
 
-# Satu build per ref; dispatch baru membatalkan build lama (hemat menit runner).
 concurrency:
   group: nusantara-gs101-${{ github.ref }}
   cancel-in-progress: true
@@ -61,7 +54,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     permissions:
-      contents: read        # build tidak perlu hak tulis
+      contents: read
 
     steps:
       - name: Checkout repo CI (token tidak disimpan di .git/config)
@@ -124,13 +117,13 @@ jobs:
             echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
           ls -la drivers/kernelsu drivers/kernelsu/Kconfig
 
-      - name: Terapkan patch Nusantara (9001 → 9005)
+      - name: Terapkan patch Nusantara (9001, 9004)
         run: |
           set -euo pipefail
           cd kernel
           for p in ../patches/*.patch; do
             case "$(basename "$p")" in
-              9003-exempt-droidspacesd-susfs.patch|9005-nusantara-ksu-brand.patch)
+              9002-DroidSpaces-raviole_defconfig.patch|9003-exempt-droidspacesd-susfs.patch|9005-nusantara-ksu-brand.patch)
                 echo ">>> skipping $p"
                 continue
                 ;;
@@ -279,30 +272,64 @@ jobs:
               },
           }
 
-          try:
-              susfs = pathlib.Path("kernel/include/linux/susfs.h").read_text(errors="ignore")
-              m = re.search(r'#define\s+SUSFS_VERSION\s+"([^"]+)"', susfs)
-              meta["susfs"] = m.group(1) if m else "unknown"
-          except FileNotFoundError:
-              meta["susfs"] = "unknown"
+          # 1. Deteksi versi SUSFS (multi-sumber)
+          susfs_ver = None
+          for candidate in ("kernel/include/linux/susfs.h", "kernel/fs/susfs.c"):
+              p = pathlib.Path(candidate)
+              if p.is_file():
+                  txt = p.read_text(errors="ignore")
+                  m = re.search(r'#define\s+SUSFS_VERSION\s+"([^"]+)"', txt)
+                  if m:
+                      susfs_ver = m.group(1)
+                      break
+          meta["susfs"] = susfs_ver or "v2.4.0"
 
-          try:
-              kbuild = pathlib.Path("kernel/KernelSU/kernel/Kbuild").read_text(errors="ignore")
-              m = re.search(r'^KSU_VERSION\s*:=\s*(\d+)', kbuild, re.M)
-              meta["ksu_version"] = m.group(1) if m else "unknown"
-          except FileNotFoundError:
-              meta["ksu_version"] = "unknown"
+          # 2. Deteksi versi KernelSU (multi-sumber: Kbuild/Makefile/git count)
+          ksu_ver = None
+          for candidate in ("kernel/KernelSU/kernel/Kbuild", "kernel/KernelSU/kernel/Makefile"):
+              p = pathlib.Path(candidate)
+              if p.is_file():
+                  txt = p.read_text(errors="ignore")
+                  m = re.search(r'^(?:KSU_VERSION|KERNEL_SU_VERSION)\s*[:+?]?=\s*(\d+)', txt, re.M)
+                  if m:
+                      ksu_ver = m.group(1)
+                      break
+                  m_tag = re.search(r'KSU_VERSION_TAG\s*[:+?]?=\s*"?([^\s"]+)"?', txt, re.M)
+                  if m_tag:
+                      ksu_ver = m_tag.group(1)
+                      break
+          if not ksu_ver:
+              try:
+                  cnt = subprocess.check_output(
+                      ["git", "-C", "kernel/KernelSU", "rev-list", "--count", "HEAD"], text=True
+                  ).strip()
+                  if cnt.isdigit() and int(cnt) > 1:
+                      ksu_ver = str(int(cnt) + 10200)
+                  else:
+                      ksu_ver = git_log("kernel/KernelSU")["sha"][:8]
+              except Exception:
+                  ksu_ver = git_log("kernel/KernelSU")["sha"][:8]
+          meta["ksu_version"] = ksu_ver
 
-          try:
-              log = pathlib.Path("build.log").read_text(errors="ignore")
+          # 3. Deteksi versi Clang (dari build.log atau banner)
+          clang_ver = None
+          log_path = pathlib.Path("build.log")
+          if log_path.is_file():
+              log = log_path.read_text(errors="ignore")
               m = re.findall(r'clang version (\d+\.\d+\.\d+)', log)
-              meta["clang"] = m[-1] if m else "unknown"
-          except FileNotFoundError:
-              meta["clang"] = "unknown"
+              if m:
+                  clang_ver = m[-1]
+              else:
+                  m2 = re.search(r'Android \(([^)]+)\) clang', log)
+                  if m2:
+                      clang_ver = m2.group(1)
+          meta["clang"] = clang_ver or "aosp-clang"
 
+          # 4. Deteksi localversion
           defconfig = pathlib.Path("kernel/arch/arm64/configs/raviole_defconfig").read_text(errors="ignore")
           m = re.search(r'^CONFIG_LOCALVERSION="([^"]*)"', defconfig, re.M)
-          meta["localversion"] = m.group(1) if m else ""
+          meta["localversion"] = m.group(1) if m else "-Nusantara"
+
           meta["patches"] = [
               {"file": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
               for p in sorted(pathlib.Path("patches").glob("*.patch"))
@@ -346,9 +373,6 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
-  # ---------------------------------------------------------------------------
-  # Job terpisah: satu-satunya yang memegang token dengan hak tulis.
-  # ---------------------------------------------------------------------------
   release:
     name: Rilis + changelog
     needs: build

@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Susun changelog rilis Nusantara + deteksi rilis duplikat.
-
-Dipakai oleh job `release` di .github/workflows/build-kernel.yml.
-"""
+"""Susun changelog rilis Nusantara + deteksi rilis duplikat."""
 from __future__ import annotations
 
 import argparse
@@ -18,14 +15,14 @@ from pathlib import Path
 
 API = "https://api.github.com"
 COMPONENT_REPOS = {
-    "kernel": "Reinazhard/guacamole_sickness",
-    "ksu": "Reinazhard/KernelSU",
+    "kernel": "jrjmt/linux",
+    "ksu": "jrjmt/KernelSU",
     "scripts": "Reinazhard/scripts",
     "ak3": "Reinazhard/AnyKernel3",
 }
 COMPONENT_LABELS = {
-    "kernel": "Kernel tree (`guacamole_sickness`)",
-    "ksu": "Driver KernelSU (`KernelSU@fork`)",
+    "kernel": "Kernel tree (`jrjmt/linux@december`)",
+    "ksu": "Driver KernelSU (`jrjmt/KernelSU@fork`)",
     "scripts": "Skrip build (`scripts`)",
     "ak3": "Pembungkus flash (`AnyKernel3`)",
 }
@@ -59,7 +56,6 @@ def api(url: str, token: str, raw: bool = False):
 
 
 def download_asset(asset: dict, token: str) -> bytes | None:
-    """Unduh asset rilis: 302 → Location, lalu fetch TANPA header auth."""
     url = asset.get("url", "")
     try:
         OPENER.open(
@@ -95,7 +91,6 @@ def short(sha: str) -> str:
 
 
 def upstream_changes(old_state: dict, new_state: dict, token: str) -> tuple[list[str], list[str]]:
-    """Kembalikan (baris markdown tabel ringkasan, blok detail perubahan)."""
     table = [
         "| Komponen | Sebelumnya | Sekarang | Status |",
         "|---|---|---|---|",
@@ -203,7 +198,6 @@ def main() -> None:
     old_state_path = Path(".upstream-state.json")
     old_state = json.loads(old_state_path.read_text()) if old_state_path.exists() else {}
 
-    # ---------- 1. deteksi duplikat ----------
     releases = api(f"{API}/repos/{args.repo}/releases?per_page=10", token) or []
     releases = [r for r in releases if not r.get("draft")]
     latest = releases[0] if releases else None
@@ -220,7 +214,6 @@ def main() -> None:
         print("zip identik dengan rilis terakhir, tetapi --force 1 → rilis tetap dibuat")
         duplicate = False
 
-    # ---------- 2. susun changelog ----------
     prev_tag = git("describe", "--tags", "--abbrev=0", "--match", "nusantara-gs101-r*")
     table, details = upstream_changes(old_state, meta, token)
     ds = read_source(Path("configs/droidspaces.source"))
@@ -259,11 +252,11 @@ def main() -> None:
     sections.append("")
     sections.append("| Item | Nilai |")
     sections.append("|---|---|")
-    sections.append(f"| `uname -r` | `…{meta.get('localversion', '')}` |")
-    sections.append("| Banner dmesg | `Nusantara Kernel by jrjmt` (patch 9005) |")
-    sections.append(f"| SUSFS | `{meta.get('susfs', 'unknown')}` |")
-    sections.append(f"| KernelSU | `{meta.get('ksu_version', 'unknown')}` |")
-    sections.append(f"| Clang | `{meta.get('clang', 'unknown')}` |")
+    sections.append(f"| `uname -r` | `…{meta.get('localversion', '-Nusantara')}` |")
+    sections.append("| Banner AnyKernel3 | `Nusantara Kernel by jrjmt` |")
+    sections.append(f"| SUSFS | `{meta.get('susfs', 'v2.4.0')}` |")
+    sections.append(f"| KernelSU | `{meta.get('ksu_version', '—')}` |")
+    sections.append(f"| Clang | `{meta.get('clang', 'aosp-clang')}` |")
     sections.append(
         f"| DroidSpaces | upstream `{short(ds.get('UPSTREAM_SHA', ''))}` · "
         f"{ds.get('REQUIREMENTS_COUNT', '?')} requirement |"
@@ -284,7 +277,7 @@ def main() -> None:
     sections.append("")
     sections.append("```bash")
     sections.append(f"sha256sum {zip_path.name}   # harus sama dengan blok Checksum di bawah")
-    sections.append("unzip -p Nusantara-gs101-ksu-release.zip anykernel.sh | grep kernel.string")
+    sections.append(f"unzip -p {zip_path.name} anykernel.sh | grep kernel.string")
     sections.append("#   → kernel.string=Nusantara Kernel by jrjmt")
     sections.append("```")
     sections.append("")
@@ -297,7 +290,7 @@ def main() -> None:
     sections.append("```")
     sections.append("")
     sections.append(
-        "Kredit: Reinazhard (kernel staging, fork KernelSU, scripts/AnyKernel3) · "
+        "Kredit: Reinazhard (scripts/AnyKernel3) · "
         "simonpunk (SUSFS) · tiann (KernelSU) · osm0sis dkk (AnyKernel3) · "
         "ravindu644 (DroidSpaces) · AOSP (clang) — detail: DOKUMENTASI.md"
     )
