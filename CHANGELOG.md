@@ -2,6 +2,22 @@
 
 Digenerate otomatis oleh CI. Setiap entri = satu rilis GitHub.
 
+## r24 — 2026-12-24
+
+Build `b806636daeeb` · event `workflow_dispatch` · `Nusantara-gs101-ksu-release.zip`
+
+| Komponen | Sebelumnya | Sekarang |
+|---|---|---|
+| Kernel tree (`jrjmt/linux@december`) | `b1361f09` | `b1361f09` |
+| Driver KernelSU (`jrjmt/KernelSU@fork`) | `825758cc` | `825758cc` |
+| Skrip build (`scripts`) | `e65f6401` | `e65f6401` |
+| Pembungkus flash (`AnyKernel3`) | `f6162979` | `f6162979` |
+
+- `b806636` test again _(2026-12-24)_
+
+```
+b8a35adfdb04995d9b2e7b6dd167d17a5e8a82c25dc42923cf0ce8db2217f3df  Nusantara-gs101-ksu-release.zip
+```
 ## r22 — 2026-12-24
 
 Build `3320e8d23870` · event `workflow_dispatch` · `Nusantara-gs101-ksu-release.zip`

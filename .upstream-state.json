@@ -1,6 +1,6 @@
 {
-  "run": 22,
-  "repo_sha": "3320e8d238700e33356597872e825a6f961b145e",
+  "run": 24,
+  "repo_sha": "b806636daeebd2a6aacf283fa461f235463f51a6",
   "event": "workflow_dispatch",
   "components": {
     "kernel": {
@@ -25,7 +25,7 @@
     }
   },
   "susfs": "v2.4.0",
-  "ksu_version": "12978",
+  "ksu_version": "32778",
   "clang": "24.0.1",
   "localversion": "-Nusantara",
   "patches": [
